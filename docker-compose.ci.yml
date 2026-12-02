@@ -1,4 +1,4 @@
-name: lux_clean_dev
+name: lux_clean_ci
 
 services:
   postgres:
