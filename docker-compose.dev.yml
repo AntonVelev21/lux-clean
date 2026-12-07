@@ -16,6 +16,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_healthy
 
   db:
     image: postgres:18-alpine
@@ -24,7 +26,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 3s
       timeout: 5s
       retries: 20
@@ -34,15 +36,20 @@ services:
     container_name: lux_clean_celery_worker
     env_file:
       - .env
-    command:
-      - celery -A lux_clean worker -l INFO
+    command: celery -A lux_clean worker -l info
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   redis:
-    image: redis:8.8.5-alpine
-    env_file:
-      - .env
-
-
+    image: redis:8-alpine
+    container_name: lux_clean_redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
 
 
 volumes:
