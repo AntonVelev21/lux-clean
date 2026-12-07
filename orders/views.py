@@ -8,6 +8,7 @@ from django.utils.dateparse import parse_date
 from django.views.generic import CreateView, TemplateView
 from core.choices.status_choices import StatusChoices
 from core.emails.order_confirmation_email import send_order_confirmation_email
+from core.tasks import proceed_send_order_confirmation_email
 from orders.forms import OrderCreateForm
 from orders.models import Order, OrderItem
 from services.models import Service, ServiceVariant
@@ -136,7 +137,7 @@ class CreateOrderView(CreateView):
                 'has_discount': has_discount
             }
 
-            transaction.on_commit(lambda: send_order_confirmation_email(
+            transaction.on_commit(lambda: proceed_send_order_confirmation_email.delay(
                 context=context
             ))
 

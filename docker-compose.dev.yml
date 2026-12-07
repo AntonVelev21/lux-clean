@@ -29,6 +29,21 @@ services:
       timeout: 5s
       retries: 20
 
+  celery_worker:
+    build: .
+    container_name: lux_clean_celery_worker
+    env_file:
+      - .env
+    command:
+      - celery -A lux_clean worker -l INFO
+
+  redis:
+    image: redis:8.8.5-alpine
+    env_file:
+      - .env
+
+
+
 
 volumes:
   postgres_data:
