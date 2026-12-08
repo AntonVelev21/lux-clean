@@ -19,6 +19,7 @@ services:
       redis:
         condition: service_healthy
 
+
   db:
     image: postgres:18-alpine
     container_name: lux_clean_db
@@ -30,6 +31,14 @@ services:
       interval: 3s
       timeout: 5s
       retries: 20
+
+
+  redis:
+    image: redis:alpine
+    container_name: lux_clean_redis
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+
 
   celery_worker:
     build: .
@@ -44,12 +53,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-
-  redis:
-    image: redis:8-alpine
-    container_name: lux_clean_redis
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
 
 
 volumes:
