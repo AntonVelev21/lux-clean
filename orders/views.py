@@ -128,11 +128,13 @@ class CreateOrderView(CreateView):
                     quantity=quantity
                 )
 
+            selected_variants_for_email = {v.name: q for v, q in selected_variants.items()}
+
             context = {
                 'full_name': self.object.full_name,
                 'requested_date': self.object.requested_date,
                 'user_email': self.object.email,
-                'order_items': list(selected_variants.items()),
+                'order_items': list(selected_variants_for_email.items()),
                 'total_price': calculated_real_total_price,
                 'has_discount': has_discount
             }
