@@ -49,6 +49,7 @@ services:
     depends_on:
       - redis
 
+
   celery_worker:
     build: .
     container_name: lux_clean_celery_worker
@@ -64,6 +65,20 @@ services:
         condition: service_healthy
 
 
+  celery_beat:
+    build: .
+    container_name: lux_clean_celery_beat_scheduler
+    env_file: .env
+    command: celery -A lux_clean beat -l info --schedule=/var/run/celery/celerybeat-schedule
+    volumes:
+      - .:/app
+      - celery_beat_data:/var/run/celery
+    depends_on:
+      redis:
+        condition: service_healthy
+
+
 volumes:
   postgres_data:
   redisinsight_data:
+  celery_beat_data:

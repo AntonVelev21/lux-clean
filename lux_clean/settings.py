@@ -14,6 +14,7 @@ from pathlib import Path
 import sentry_sdk
 import os, dotenv
 
+from celery.schedules import crontab
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -61,6 +62,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_celery_beat',
 ] + PROJECT_APPS
 
 MIDDLEWARE = [
@@ -292,3 +294,14 @@ UNFOLD = {
 
 CELERY_BROKER_URL = os.environ.get("CELERY_BROKER_URL", "redis://redis:6379/0")
 CELERY_RESULT_BACKEND = os.environ.get("CELERY_RESULT_BACKEND", "redis://redis:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+
+FIRST_WORKING_HOUR = 9
+LAST_WORKING_HOUR = 18
+
+CELERY_BEAT_SCHEDULE = {
+    'schedule_change_orders_command_during_business-hours-every-30-mins': {
+        'task': 'core.tasks.proceed_change_orders_status_command',
+        'schedule': crontab(minute='*/30', hour=f'{FIRST_WORKING_HOUR}-{LAST_WORKING_HOUR}'),
+    },
+}
