@@ -140,7 +140,7 @@ The live site runs on an AWS EC2 instance. Everything runs in Docker: Gunicorn s
 python manage.py test
 ```
  
-There are 28 tests covering the models, forms and views of the `orders` and `services` apps: price and discount calculation, booking validation, slug generation and the confirmation email. The suite also runs on every push and pull request to `main` through GitHub Actions.
+There are 33 tests covering the models, forms and views of the `orders` and `services` apps: price and discount calculation, booking validation, slug generation and the confirmation email. The suite also runs on every push and pull request to `main` through GitHub Actions.
  
 ## Documentation
  
